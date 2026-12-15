@@ -142,15 +142,16 @@
     color: inherit;
 }
 
+/* Links look like the other messages until hovered or focused. */
 .mnb .mnb__link {
-    text-decoration: underline;
+    text-decoration: none;
     text-underline-offset: 0.18em;
     cursor: pointer;
 }
 
 .mnb .mnb__link:hover,
 .mnb .mnb__link:focus {
-    text-decoration-thickness: 2px;
+    text-decoration: underline;
 }
 
 .mnb .mnb__button {

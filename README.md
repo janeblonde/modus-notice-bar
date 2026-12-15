@@ -117,6 +117,9 @@ content area or page-builder HTML element.
 
 ## Changelog
 
+### 1.2.1
+- Linked messages are underlined on hover and keyboard focus only.
+
 ### 1.2.0
 - New style "Slide down": one message at a time, scrolling in from the top
   and out at the bottom.
