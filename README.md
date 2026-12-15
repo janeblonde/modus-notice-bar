@@ -8,8 +8,12 @@ Sites update themselves from here through the normal WordPress Plugins screen.
 
 ## What it does
 
-- Any number of messages, each with an optional link and optional
-  "show from" / "show until" times (in the site's time zone).
+- Any number of messages, each with optional "show from" / "show until" times
+  (in the site's time zone) and its own optional background and text colour.
+- Each message can link to a page, or open an image (chosen from the media
+  library) in a pop-up that closes with its button, Esc or a click outside.
+- The bar's colour runs the full width of the page; its content is centred and
+  kept to a set width (1400px by default, 0 for full width).
 - Three styles: ticker, rotate, banner.
 - Shows at the top of the home page, at the top of every page, or only where
   the `[modus_notice_bar]` shortcode is placed.
@@ -71,6 +75,7 @@ theme's stylesheet with custom properties:
     --mnb-padding-y: 8px;    /* bar height */
     --mnb-padding-x: 16px;
     --mnb-gap: 56px;         /* space between messages */
+    --mnb-inner-padding: 40px; /* space kept either side of the content */
 }
 .mnb__label { font-family: "Barlow Condensed", sans-serif; }
 ```
@@ -110,6 +115,15 @@ content area or page-builder HTML element.
 | `plugin-update-checker/` | Third-party update library (v5.7), do not edit |
 
 ## Changelog
+
+### 1.1.0
+- Content width setting: the bar stays full width, its content is centred and
+  kept to a container width (default 1400px).
+- Each message can have its own background and text colour. A message shown on
+  its own (the only message, or the current one when rotating) colours the
+  whole bar; in the ticker and banner it is drawn as a coloured block.
+- Link type per message: no link, link to a page, or image in a pop-up, with a
+  "Choose image" button for the media library.
 
 ### 1.0.0
 - First version.

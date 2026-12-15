@@ -84,15 +84,24 @@ function modus_notice_bar_markup($args = array()) {
     $hash_source = array();
     $items       = '';
 
+    $visible = array();
     foreach ($messages as $message) {
         $pending = $message['from'] && $message['from'] > $now;
         if (!$pending) {
             $all_pending = false;
+            $visible[]   = $message;
         }
         $hash_source[] = $message['text'] . '|' . $message['url'];
 
-        $text = wp_kses($message['text'], modus_notice_bar_allowed_html());
-        if ($message['url'] !== '') {
+        $text = '<span class="mnb__msg">' . wp_kses($message['text'], modus_notice_bar_allowed_html()) . '</span>';
+        if ($message['link_type'] === 'image') {
+            // Opens in the pop-up; without JavaScript it is an ordinary link to the image.
+            $text = sprintf(
+                '<a class="mnb__link" href="%s" data-mnb-image aria-haspopup="dialog">%s</a>',
+                esc_url($message['url']),
+                $text
+            );
+        } elseif ($message['link_type'] === 'url') {
             $text = sprintf(
                 '<a class="mnb__link" href="%s"%s>%s</a>',
                 esc_url($message['url']),
@@ -103,8 +112,21 @@ function modus_notice_bar_markup($args = array()) {
             $text = '<span class="mnb__text">' . $text . '</span>';
         }
 
+        $coloured   = $message['bg'] !== '' || $message['fg'] !== '';
+        $item_style = array();
+        if ($message['bg'] !== '') {
+            $item_style[] = '--mnb-item-bg:' . $message['bg'];
+        }
+        if ($message['fg'] !== '') {
+            $item_style[] = '--mnb-item-fg:' . $message['fg'];
+        }
+
         $items .= sprintf(
-            '<li class="mnb__item"%s%s%s>%s</li>',
+            '<li class="mnb__item%s"%s%s%s%s%s%s>%s</li>',
+            $coloured ? ' mnb__item--coloured' : '',
+            $item_style ? ' style="' . esc_attr(implode(';', $item_style)) . '"' : '',
+            $message['bg'] !== '' ? ' data-bg="' . esc_attr($message['bg']) . '"' : '',
+            $message['fg'] !== '' ? ' data-fg="' . esc_attr($message['fg']) . '"' : '',
             $message['from'] ? ' data-from="' . (int) $message['from'] . '"' : '',
             $message['until'] ? ' data-until="' . (int) $message['until'] . '"' : '',
             $pending ? ' hidden' : '',
@@ -117,25 +139,37 @@ function modus_notice_bar_markup($args = array()) {
         'speed'       => (int) $settings['speed'],
         'interval'    => (int) $settings['interval'],
         'dismissDays' => (int) $settings['dismiss_days'],
+        'bg'          => $settings['bg'],
+        'fg'          => $settings['fg'],
     );
 
-    $classes = trim('mnb mnb--' . $settings['style'] . ' ' . $settings['class']);
+    // A message on its own colours the whole bar rather than a block inside it.
+    // (The script does the same after applying the schedule in the browser.)
+    $single = count($messages) === 1 && count($visible) === 1;
+    $bar_bg = ($single && $visible[0]['bg'] !== '') ? $visible[0]['bg'] : $settings['bg'];
+    $bar_fg = ($single && $visible[0]['fg'] !== '') ? $visible[0]['fg'] : $settings['fg'];
+
+    $classes = trim('mnb mnb--' . $settings['style'] . ($single ? ' mnb--single' : '') . ' ' . $settings['class']);
     $style   = sprintf(
         '--mnb-bg:%s;--mnb-fg:%s;--mnb-label-bg:%s;--mnb-label-fg:%s',
-        $settings['bg'],
-        $settings['fg'],
+        $bar_bg,
+        $bar_fg,
         $settings['label_bg'],
         $settings['label_fg']
     );
+    if ((int) $settings['max_width'] > 0) {
+        $style .= ';--mnb-max-width:' . (int) $settings['max_width'] . 'px';
+    }
 
     $html = sprintf(
-        '<div id="%s" class="%s" role="region" aria-label="%s" style="%s" data-mnb="%s" data-hash="%s"%s%s>',
+        '<div id="%s" class="%s" role="region" aria-label="%s" style="%s" data-mnb="%s" data-hash="%s" data-label-close="%s"%s%s><div class="mnb__inner">',
         esc_attr($id),
         esc_attr($classes),
         esc_attr($settings['label'] !== '' ? $settings['label'] : __('Notices', 'modus-notice-bar')),
         esc_attr($style),
         esc_attr(wp_json_encode($config)),
         esc_attr(substr(md5(implode("\n", $hash_source)), 0, 12)),
+        esc_attr__('Close', 'modus-notice-bar'),
         $args['move'] ? ' data-mnb-move' : '',
         $all_pending ? ' hidden' : ''
     );
@@ -160,7 +194,7 @@ function modus_notice_bar_markup($args = array()) {
             . '</button>';
     }
 
-    $html .= '</div>';
+    $html .= '</div></div>';
 
     // Runs straight away, before the page paints: keeps a dismissed bar from
     // flashing up, and moves the bar to the top when the theme has no

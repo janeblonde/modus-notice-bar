@@ -21,7 +21,31 @@
 }
 
 .mnb-admin-row__main {
-    width: 60%;
+    width: 55%;
+}
+
+.mnb-admin-row [hidden] {
+    display: none !important;
+}
+
+.mnb-admin-row__url {
+    flex: 1 1 220px;
+}
+
+.mnb-admin-row__url input {
+    width: 100%;
+}
+
+.mnb-admin-row__dates label {
+    display: block;
+}
+
+.mnb-admin-row__colours {
+    min-width: 150px;
+}
+
+.mnb-admin-row__colours > div + div {
+    margin-top: 8px;
 }
 
 .mnb-admin-row__link {
@@ -39,7 +63,7 @@
     color: #50575e;
 }
 
-.mnb-admin-row label + label .mnb-admin-row__caption {
+.mnb-admin-row__dates label + label .mnb-admin-row__caption {
     margin-top: 8px;
 }
 

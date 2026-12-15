@@ -23,7 +23,38 @@ function modus_notice_bar_defaults() {
         'dismissible'  => false,
         'dismiss_days' => 7,          // 0 = until the browser is closed
         'class'        => '',
+        'max_width'    => 1400,       // content width in pixels, 0 = full width
     );
+}
+
+/** What a message does when clicked. */
+function modus_notice_bar_link_types() {
+    return array(
+        ''      => __('No link', 'modus-notice-bar'),
+        'url'   => __('Link to a page', 'modus-notice-bar'),
+        'image' => __('Image in a pop-up', 'modus-notice-bar'),
+    );
+}
+
+/** A stored message with every key present. Messages saved by 1.0 have no link type or colours. */
+function modus_notice_bar_normalize_message($message) {
+    $message = array_merge(array(
+        'text'    => '',
+        'url'     => '',
+        'new_tab' => false,
+        'start'   => '',
+        'end'     => '',
+        'bg'      => '',
+        'fg'      => '',
+    ), is_array($message) ? $message : array());
+
+    if (!isset($message['link_type'])) {
+        $message['link_type'] = $message['url'] !== '' ? 'url' : '';
+    }
+    if ($message['url'] === '') {
+        $message['link_type'] = '';
+    }
+    return $message;
 }
 
 function modus_notice_bar_styles() {
@@ -51,6 +82,7 @@ function modus_notice_bar_get_settings() {
     if (!is_array($settings['messages'])) {
         $settings['messages'] = array();
     }
+    $settings['messages'] = array_map('modus_notice_bar_normalize_message', $settings['messages']);
     return $settings;
 }
 
@@ -104,6 +136,7 @@ function modus_notice_bar_sanitize($input) {
 
     $clean['speed']        = isset($input['speed']) ? min(300, max(10, (int) $input['speed'])) : $defaults['speed'];
     $clean['interval']     = isset($input['interval']) ? min(60, max(2, (int) $input['interval'])) : $defaults['interval'];
+    $clean['max_width']    = isset($input['max_width']) ? min(4000, max(0, (int) $input['max_width'])) : $defaults['max_width'];
     $clean['dismiss_days'] = isset($input['dismiss_days']) ? min(365, max(0, (int) $input['dismiss_days'])) : $defaults['dismiss_days'];
 
     foreach (array('bg', 'fg', 'label_bg', 'label_fg') as $key) {
@@ -125,12 +158,26 @@ function modus_notice_bar_sanitize($input) {
         if ($text === '') {
             continue;
         }
+        $url  = isset($row['url']) ? esc_url_raw(trim((string) $row['url'])) : '';
+        $type = isset($row['link_type']) ? (string) $row['link_type'] : ($url !== '' ? 'url' : '');
+        if ($url === '' || !array_key_exists($type, modus_notice_bar_link_types())) {
+            $type = '';
+        }
+        if ($type === '') {
+            $url = '';
+        }
+        $bg = isset($row['bg']) ? sanitize_hex_color(trim((string) $row['bg'])) : '';
+        $fg = isset($row['fg']) ? sanitize_hex_color(trim((string) $row['fg'])) : '';
+
         $clean['messages'][] = array(
-            'text'    => $text,
-            'url'     => isset($row['url']) ? esc_url_raw(trim((string) $row['url'])) : '',
-            'new_tab' => !empty($row['new_tab']),
-            'start'   => modus_notice_bar_clean_datetime(isset($row['start']) ? $row['start'] : ''),
-            'end'     => modus_notice_bar_clean_datetime(isset($row['end']) ? $row['end'] : ''),
+            'text'      => $text,
+            'link_type' => $type,
+            'url'       => $url,
+            'new_tab'   => $type === 'url' && !empty($row['new_tab']),
+            'start'     => modus_notice_bar_clean_datetime(isset($row['start']) ? $row['start'] : ''),
+            'end'       => modus_notice_bar_clean_datetime(isset($row['end']) ? $row['end'] : ''),
+            'bg'        => $bg ? $bg : '',
+            'fg'        => $fg ? $fg : '',
         );
     }
 

@@ -31,6 +31,73 @@
         return items;
     }
 
+    /* One message on show at a time (the only message, or the active one when
+       rotating): the bar itself takes that message's colours. */
+    function colourBar(bar, cfg, item) {
+        var bg = (item && item.getAttribute('data-bg')) || cfg.bg;
+        var fg = (item && item.getAttribute('data-fg')) || cfg.fg;
+        if (bg) {
+            bar.style.setProperty('--mnb-bg', bg);
+        }
+        if (fg) {
+            bar.style.setProperty('--mnb-fg', fg);
+        }
+    }
+
+    /* Image links open in a pop-up. One <dialog> is shared by every bar on the page. */
+    var modal = null;
+
+    function openImage(bar, link) {
+        if (!modal) {
+            modal = document.createElement('dialog');
+            modal.className = 'mnb-modal';
+            modal.innerHTML = '<img class="mnb-modal__image" alt="">' +
+                '<button type="button" class="mnb-modal__close">' +
+                '<svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 2l10 10M12 2L2 12"/></svg>' +
+                '</button>';
+            document.body.appendChild(modal);
+            modal.querySelector('.mnb-modal__close').addEventListener('click', function () {
+                modal.close();
+            });
+            // A click on the dialog element itself is a click on the backdrop.
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    modal.close();
+                }
+            });
+            modal.addEventListener('close', function () {
+                document.documentElement.classList.remove('mnb-modal-open');
+                Array.prototype.forEach.call(document.querySelectorAll('.mnb.is-modal-open'), function (b) {
+                    b.classList.remove('is-modal-open');
+                });
+            });
+        }
+        var text = link.textContent.replace(/\s+/g, ' ').trim();
+        var image = modal.querySelector('.mnb-modal__image');
+        image.removeAttribute('src');
+        image.alt = text;
+        image.src = link.href;
+        modal.setAttribute('aria-label', text);
+        modal.querySelector('.mnb-modal__close').setAttribute('aria-label', bar.getAttribute('data-label-close') || 'Close');
+        bar.classList.add('is-modal-open');
+        document.documentElement.classList.add('mnb-modal-open');
+        modal.showModal();
+    }
+
+    function setupImages(bar) {
+        if (!window.HTMLDialogElement) {
+            return; // very old browser: the link just opens the image
+        }
+        bar.addEventListener('click', function (event) {
+            var link = event.target.closest ? event.target.closest('a[data-mnb-image]') : null;
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button) {
+                return;
+            }
+            event.preventDefault();
+            openImage(bar, link);
+        });
+    }
+
     function setupDismiss(bar, cfg) {
         var close = bar.querySelector('.mnb__close');
         if (!close) {
@@ -132,6 +199,7 @@
 
         bar.classList.add('is-ready');
         items[0].classList.add('is-active');
+        colourBar(bar, cfg, items[0]);
         if (items.length < 2) {
             return;
         }
@@ -140,12 +208,13 @@
         bar.addEventListener('mouseleave', function () { hover = false; });
 
         window.setInterval(function () {
-            if (hover || document.hidden || bar.classList.contains('is-paused') || bar.contains(document.activeElement)) {
+            if (hover || document.hidden || bar.classList.contains('is-paused') || bar.classList.contains('is-modal-open') || bar.contains(document.activeElement)) {
                 return;
             }
             items[index].classList.remove('is-active');
             index = (index + 1) % items.length;
             items[index].classList.add('is-active');
+            colourBar(bar, cfg, items[index]);
         }, interval);
 
         setupPause(bar);
@@ -168,7 +237,14 @@
             bar.hidden = false;
         }
 
+        // The schedule may have left a different number of messages than the
+        // server counted when the page was built.
+        var single = items.length === 1;
+        bar.classList.toggle('mnb--single', single);
+        colourBar(bar, cfg, single ? items[0] : null);
+
         setupDismiss(bar, cfg);
+        setupImages(bar);
 
         if (reducedMotion) {
             return; // stays a plain banner

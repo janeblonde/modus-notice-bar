@@ -3,7 +3,7 @@
  * Plugin Name:       Modus Notice Bar
  * Plugin URI:        https://github.com/janeblonde/modus-notice-bar
  * Description:       A notice banner for the top of the site: scrolling ticker, rotating messages or a plain banner. Messages can be scheduled, linked and dismissed. Use the [modus_notice_bar] shortcode to place it by hand.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.3
  * Requires PHP:      7.0
  * Author:            Modus
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('MODUS_NOTICE_BAR_VERSION', '1.0.0');
+define('MODUS_NOTICE_BAR_VERSION', '1.1.0');
 define('MODUS_NOTICE_BAR_FILE', __FILE__);
 define('MODUS_NOTICE_BAR_DIR', plugin_dir_path(__FILE__));
 define('MODUS_NOTICE_BAR_URL', plugin_dir_url(__FILE__));

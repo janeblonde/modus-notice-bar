@@ -41,9 +41,14 @@ function modus_notice_bar_admin_assets($hook) {
     if ($hook !== 'toplevel_page_' . MODUS_NOTICE_BAR_SLUG) {
         return;
     }
+    wp_enqueue_media(); // media library, for "Choose image"
     wp_enqueue_style('wp-color-picker');
     wp_enqueue_style('modus-notice-bar-admin', MODUS_NOTICE_BAR_URL . 'assets/admin.css', array(), MODUS_NOTICE_BAR_VERSION);
     wp_enqueue_script('modus-notice-bar-admin', MODUS_NOTICE_BAR_URL . 'assets/admin.js', array('jquery', 'wp-color-picker'), MODUS_NOTICE_BAR_VERSION, true);
+    wp_localize_script('modus-notice-bar-admin', 'modusNoticeBarAdmin', array(
+        'mediaTitle'  => __('Choose the image to show in the pop-up', 'modus-notice-bar'),
+        'mediaButton' => __('Use this image', 'modus-notice-bar'),
+    ));
     modus_notice_bar_enqueue_assets(); // for the preview
 }
 add_action('admin_enqueue_scripts', 'modus_notice_bar_admin_assets');
@@ -60,16 +65,25 @@ function modus_notice_bar_message_row($index, $message) {
             </label>
             <div class="mnb-admin-row__link">
                 <label>
-                    <span class="screen-reader-text"><?php esc_html_e('Link', 'modus-notice-bar'); ?></span>
-                    <input type="url" name="<?php echo esc_attr($name); ?>[url]" value="<?php echo esc_attr($message['url']); ?>" class="regular-text" placeholder="<?php esc_attr_e('Link (optional) https://…', 'modus-notice-bar'); ?>">
+                    <span class="screen-reader-text"><?php esc_html_e('Link type', 'modus-notice-bar'); ?></span>
+                    <select name="<?php echo esc_attr($name); ?>[link_type]" class="mnb-admin-link-type">
+                        <?php foreach (modus_notice_bar_link_types() as $value => $label) : ?>
+                            <option value="<?php echo esc_attr($value); ?>" <?php selected($message['link_type'], $value); ?>><?php echo esc_html($label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </label>
-                <label class="mnb-admin-row__check">
+                <label class="mnb-admin-row__url">
+                    <span class="screen-reader-text"><?php esc_html_e('Link or image address', 'modus-notice-bar'); ?></span>
+                    <input type="url" name="<?php echo esc_attr($name); ?>[url]" value="<?php echo esc_attr($message['url']); ?>" class="regular-text mnb-admin-url" placeholder="https://…">
+                </label>
+                <button type="button" class="button mnb-admin-choose-image"><?php esc_html_e('Choose image', 'modus-notice-bar'); ?></button>
+                <label class="mnb-admin-row__check mnb-admin-row__new-tab">
                     <input type="checkbox" name="<?php echo esc_attr($name); ?>[new_tab]" value="1" <?php checked(!empty($message['new_tab'])); ?>>
                     <?php esc_html_e('Open in a new tab', 'modus-notice-bar'); ?>
                 </label>
             </div>
         </td>
-        <td>
+        <td class="mnb-admin-row__dates">
             <label>
                 <span class="mnb-admin-row__caption"><?php esc_html_e('Show from', 'modus-notice-bar'); ?></span>
                 <input type="datetime-local" name="<?php echo esc_attr($name); ?>[start]" value="<?php echo esc_attr($message['start']); ?>">
@@ -78,6 +92,16 @@ function modus_notice_bar_message_row($index, $message) {
                 <span class="mnb-admin-row__caption"><?php esc_html_e('Show until', 'modus-notice-bar'); ?></span>
                 <input type="datetime-local" name="<?php echo esc_attr($name); ?>[end]" value="<?php echo esc_attr($message['end']); ?>">
             </label>
+        </td>
+        <td class="mnb-admin-row__colours">
+            <div>
+                <span class="mnb-admin-row__caption"><?php esc_html_e('Background', 'modus-notice-bar'); ?></span>
+                <input type="text" class="mnb-admin-colour" name="<?php echo esc_attr($name); ?>[bg]" value="<?php echo esc_attr($message['bg']); ?>" aria-label="<?php esc_attr_e('Message background colour', 'modus-notice-bar'); ?>">
+            </div>
+            <div>
+                <span class="mnb-admin-row__caption"><?php esc_html_e('Text', 'modus-notice-bar'); ?></span>
+                <input type="text" class="mnb-admin-colour" name="<?php echo esc_attr($name); ?>[fg]" value="<?php echo esc_attr($message['fg']); ?>" aria-label="<?php esc_attr_e('Message text colour', 'modus-notice-bar'); ?>">
+            </div>
         </td>
         <td class="mnb-admin-row__actions">
             <button type="button" class="button-link mnb-admin-up" aria-label="<?php esc_attr_e('Move message up', 'modus-notice-bar'); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
@@ -95,7 +119,7 @@ function modus_notice_bar_settings_page() {
 
     $settings = modus_notice_bar_get_settings();
     $option   = MODUS_NOTICE_BAR_OPTION;
-    $blank    = array('text' => '', 'url' => '', 'new_tab' => false, 'start' => '', 'end' => '');
+    $blank    = modus_notice_bar_normalize_message(array());
     $messages = $settings['messages'] ? $settings['messages'] : array($blank);
     $now      = time();
     $expired  = 0;
@@ -141,7 +165,7 @@ function modus_notice_bar_settings_page() {
                 <?php
                 printf(
                     /* translators: %s: the site's time zone */
-                    esc_html__('Leave the dates empty to show a message all the time. Times are in the site\'s time zone (%s). Bold and italic are allowed: <strong>, <em>.', 'modus-notice-bar'),
+                    esc_html__('Leave the dates empty to show a message all the time. Times are in the site\'s time zone (%s). Bold and italic are allowed: <strong>, <em>. Leave a message\'s colours empty to use the bar\'s colours.', 'modus-notice-bar'),
                     esc_html(wp_timezone_string())
                 );
                 if ($expired) {
@@ -157,7 +181,7 @@ function modus_notice_bar_settings_page() {
                 <tbody id="mnb-admin-rows">
                     <?php
                     foreach (array_values($messages) as $index => $message) {
-                        modus_notice_bar_message_row($index, array_merge($blank, $message));
+                        modus_notice_bar_message_row($index, modus_notice_bar_normalize_message($message));
                     }
                     ?>
                 </tbody>
@@ -197,6 +221,14 @@ function modus_notice_bar_settings_page() {
                             <?php endforeach; ?>
                         </fieldset>
                         <p class="description"><?php esc_html_e('Visitors whose device is set to reduce motion always get the plain banner.', 'modus-notice-bar'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="mnb-max-width"><?php esc_html_e('Content width', 'modus-notice-bar'); ?></label></th>
+                    <td>
+                        <input type="number" id="mnb-max-width" name="<?php echo esc_attr($option); ?>[max_width]" value="<?php echo esc_attr($settings['max_width']); ?>" min="0" max="4000" step="10" class="small-text">
+                        <?php esc_html_e('pixels', 'modus-notice-bar'); ?>
+                        <p class="description"><?php esc_html_e('The bar\'s colour always runs the full width of the page. Its content is centred and kept to this width, to line up with the site\'s container. 0 = content runs the full width too.', 'modus-notice-bar'); ?></p>
                     </td>
                 </tr>
                 <tr>
