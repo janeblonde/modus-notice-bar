@@ -116,6 +116,9 @@ content area or page-builder HTML element.
 
 ## Changelog
 
+### 1.1.2
+- Plugin icon changed to the red Modus logo.
+
 ### 1.1.1
 - Modus emblem as the plugin's icon on the Updates screen.
 
