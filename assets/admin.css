@@ -1,0 +1,76 @@
+/* Modus Notice Bar: settings page */
+
+.mnb-admin-preview {
+    max-width: 1100px;
+    border: 1px solid #c3c4c7;
+    background: #fff;
+}
+
+.mnb-admin-preview > .description {
+    margin: 0;
+    padding: 12px;
+}
+
+.mnb-admin-messages {
+    max-width: 1100px;
+    margin-top: 8px;
+}
+
+.mnb-admin-messages td {
+    vertical-align: top;
+}
+
+.mnb-admin-row__main {
+    width: 60%;
+}
+
+.mnb-admin-row__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin-top: 6px;
+}
+
+.mnb-admin-row__caption {
+    display: block;
+    margin: 0 0 2px;
+    font-size: 12px;
+    color: #50575e;
+}
+
+.mnb-admin-row label + label .mnb-admin-row__caption {
+    margin-top: 8px;
+}
+
+.mnb-admin-row__actions {
+    width: 90px;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.mnb-admin-row__actions .button-link {
+    padding: 2px;
+    text-decoration: none;
+}
+
+.mnb-admin-row__actions .mnb-admin-remove {
+    display: block;
+    margin: 8px 0 0 auto;
+}
+
+.mnb-admin-row:first-child .mnb-admin-up,
+.mnb-admin-row:last-child .mnb-admin-down {
+    visibility: hidden;
+}
+
+.mnb-admin-colours > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.mnb-admin-colours label {
+    min-width: 130px;
+}

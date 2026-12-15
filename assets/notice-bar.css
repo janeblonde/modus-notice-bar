@@ -1,0 +1,249 @@
+/*
+ * Modus Notice Bar
+ *
+ * Colours come from the settings page as custom properties on the bar itself.
+ * A theme can adjust the rest from its own stylesheet, for example:
+ *   .mnb { --mnb-font-size: 14px; --mnb-padding-y: 8px; --mnb-gap: 56px; }
+ */
+
+.mnb {
+    --mnb-font-size: 15px;
+    --mnb-padding-y: 10px;
+    --mnb-padding-x: 16px;
+    --mnb-gap: 40px;
+    --mnb-duration: 30s;
+    --mnb-shift: -100%;
+
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    background: var(--mnb-bg, #1d2327);
+    color: var(--mnb-fg, #fff);
+    font-size: var(--mnb-font-size);
+    line-height: 1.4;
+}
+
+.mnb[hidden],
+.mnb [hidden] {
+    display: none !important;
+}
+
+.mnb *,
+.mnb *::before,
+.mnb *::after {
+    box-sizing: border-box;
+}
+
+.mnb__label {
+    flex: none;
+    display: flex;
+    align-items: center;
+    max-width: 40%;
+    padding: var(--mnb-padding-y) var(--mnb-padding-x);
+    background: var(--mnb-label-bg, #ffb900);
+    color: var(--mnb-label-fg, #1d2327);
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.mnb__viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: var(--mnb-padding-y) var(--mnb-padding-x);
+    overflow: hidden;
+}
+
+.mnb .mnb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mnb .mnb__item {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+}
+
+.mnb .mnb__item::before,
+.mnb .mnb__item::after {
+    content: none;
+}
+
+/* Dot between messages. Plain banner: before every message that follows a
+   visible one. Ticker: after every message, the last included, so the loop
+   joins up without a gap. */
+.mnb:not(.is-ready) .mnb__item:not([hidden]) ~ .mnb__item::before,
+.mnb--ticker.is-ready .mnb__item::after {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 5px;
+    margin: 0 calc(var(--mnb-gap) / 2);
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.55;
+}
+
+.mnb .mnb__link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.mnb .mnb__link:hover,
+.mnb .mnb__link:focus {
+    color: inherit;
+    text-decoration-thickness: 2px;
+}
+
+.mnb .mnb__button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+}
+
+.mnb .mnb__button:hover,
+.mnb .mnb__button:focus-visible {
+    background: rgba(127, 127, 127, 0.25);
+    opacity: 1;
+}
+
+.mnb .mnb__link:focus-visible,
+.mnb .mnb__button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.mnb__icon-play,
+.mnb.is-paused .mnb__icon-pause {
+    display: none;
+}
+
+.mnb.is-paused .mnb__icon-play {
+    display: block;
+}
+
+/* ---------------------------------------------------------------------------
+ * Ticker. Until the script marks the bar .is-ready (and for visitors who ask
+ * for reduced motion) it stays a plain wrapping banner.
+ * ------------------------------------------------------------------------- */
+
+.mnb--ticker.is-ready .mnb__viewport {
+    padding-right: 0;
+    padding-left: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.mnb--ticker.is-ready .mnb__track {
+    display: flex;
+    width: max-content;
+    animation: mnb-scroll var(--mnb-duration) linear infinite;
+    will-change: transform;
+}
+
+.mnb--ticker.is-ready .mnb__list {
+    flex: none;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.mnb--ticker.is-paused .mnb__track,
+.mnb--ticker .mnb__viewport:hover .mnb__track {
+    animation-play-state: paused;
+}
+
+/* Keyboard focus on a link: stop and let the browser bring the link into view. */
+.mnb--ticker.is-focused .mnb__track {
+    animation: none;
+}
+
+.mnb--ticker.is-focused .mnb__viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+@keyframes mnb-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(var(--mnb-shift), 0, 0);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ * Rotate: messages share one grid cell, so the bar is as tall as the longest.
+ * ------------------------------------------------------------------------- */
+
+.mnb--rotate.is-ready .mnb__list {
+    display: grid;
+    gap: 0;
+}
+
+.mnb--rotate.is-ready .mnb__item {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.mnb--rotate.is-ready .mnb__item.is-active {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.4s ease, visibility 0s;
+}
+
+@media (max-width: 480px) {
+    .mnb {
+        --mnb-font-size: 14px;
+        --mnb-padding-x: 12px;
+        --mnb-gap: 28px;
+    }
+
+    .mnb .mnb__button {
+        width: 36px;
+    }
+}
+
+/* Narrow screens: a plain banner stacks its messages instead of wrapping mid-line. */
+@media (max-width: 640px) {
+    .mnb:not(.is-ready) .mnb__list {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .mnb:not(.is-ready) .mnb__item:not([hidden]) ~ .mnb__item::before {
+        content: none;
+    }
+}
+
+@media print {
+    .mnb {
+        display: none !important;
+    }
+}
