@@ -239,10 +239,10 @@ function modus_notice_bar_settings_page() {
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="mnb-interval"><?php esc_html_e('Rotate every', 'modus-notice-bar'); ?></label></th>
+                    <th scope="row"><label for="mnb-interval"><?php esc_html_e('Change message every', 'modus-notice-bar'); ?></label></th>
                     <td>
                         <input type="number" id="mnb-interval" name="<?php echo esc_attr($option); ?>[interval]" value="<?php echo esc_attr($settings['interval']); ?>" min="2" max="60" class="small-text">
-                        <?php esc_html_e('seconds', 'modus-notice-bar'); ?>
+                        <?php esc_html_e('seconds (Rotate and Slide down styles)', 'modus-notice-bar'); ?>
                     </td>
                 </tr>
                 <tr>

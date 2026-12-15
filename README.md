@@ -14,7 +14,8 @@ Sites update themselves from here through the normal WordPress Plugins screen.
   library) in a pop-up that closes with its button, Esc or a click outside.
 - The bar's colour runs the full width of the page; its content is centred and
   kept to a set width (1400px by default, 0 for full width).
-- Three styles: ticker, rotate, banner.
+- Four styles: ticker, rotate (fade), slide down (each message scrolls in from
+  the top and out at the bottom), banner.
 - Shows at the top of the home page, at the top of every page, or only where
   the `[modus_notice_bar]` shortcode is placed.
 - Optional label at the left ("Service update"), four colour settings.
@@ -115,6 +116,10 @@ content area or page-builder HTML element.
 | `plugin-update-checker/` | Third-party update library (v5.7), do not edit |
 
 ## Changelog
+
+### 1.2.0
+- New style "Slide down": one message at a time, scrolling in from the top
+  and out at the bottom.
 
 ### 1.1.2
 - Plugin icon changed to the red Modus logo.

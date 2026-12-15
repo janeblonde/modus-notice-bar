@@ -10,12 +10,12 @@ if (!defined('ABSPATH')) {
 function modus_notice_bar_defaults() {
     return array(
         'enabled'      => false,
-        'style'        => 'ticker',   // ticker | rotate | static
+        'style'        => 'ticker',   // ticker | rotate | vertical | static
         'scope'        => 'home',     // home | all | shortcode
         'label'        => '',
         'messages'     => array(),
         'speed'        => 60,         // ticker: pixels per second
-        'interval'     => 6,          // rotate: seconds per message
+        'interval'     => 6,          // rotate and vertical: seconds per message
         'bg'           => '#1d2327',
         'fg'           => '#ffffff',
         'label_bg'     => '#ffb900',
@@ -61,6 +61,7 @@ function modus_notice_bar_styles() {
     return array(
         'ticker' => __('Ticker (messages scroll across continuously)', 'modus-notice-bar'),
         'rotate' => __('Rotate (one message at a time, fading to the next)', 'modus-notice-bar'),
+        'vertical' => __('Slide down (one message at a time, scrolling in from the top and out at the bottom)', 'modus-notice-bar'),
         'static' => __('Banner (all messages shown, no movement)', 'modus-notice-bar'),
     );
 }

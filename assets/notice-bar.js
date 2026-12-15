@@ -211,7 +211,14 @@
             if (hover || document.hidden || bar.classList.contains('is-paused') || bar.classList.contains('is-modal-open') || bar.contains(document.activeElement)) {
                 return;
             }
-            items[index].classList.remove('is-active');
+            // "is-leaving" lets the vertical style scroll the old message out
+            // at the bottom before it goes back to wait above the bar.
+            var previous = items[index];
+            previous.classList.remove('is-active');
+            previous.classList.add('is-leaving');
+            window.setTimeout(function () {
+                previous.classList.remove('is-leaving');
+            }, 700);
             index = (index + 1) % items.length;
             items[index].classList.add('is-active');
             colourBar(bar, cfg, items[index]);
@@ -251,7 +258,7 @@
         }
         if (cfg.style === 'ticker') {
             ticker(bar, cfg);
-        } else if (cfg.style === 'rotate') {
+        } else if (cfg.style === 'rotate' || cfg.style === 'vertical') {
             rotate(bar, cfg, items);
         }
     }
