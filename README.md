@@ -110,11 +110,14 @@ content area or page-builder HTML element.
 | `inc/render.php` | Bar markup, automatic placement, shortcode |
 | `inc/admin.php` | Settings page |
 | `inc/update-checker.php` | Automatic updates from this repository |
-| `assets/` | Front-end and settings-page CSS and JavaScript |
+| `assets/` | Front-end and settings-page CSS and JavaScript, plus the plugin icon (`icon-128x128.png`, `icon-256x256.png`) shown on the Updates screen |
 | `uninstall.php` | Removes the option when the plugin is deleted |
 | `plugin-update-checker/` | Third-party update library (v5.7), do not edit |
 
 ## Changelog
+
+### 1.1.1
+- Modus emblem as the plugin's icon on the Updates screen.
 
 ### 1.1.0
 - Content width setting: the bar stays full width, its content is centred and
